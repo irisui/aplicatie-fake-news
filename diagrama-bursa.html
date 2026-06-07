@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Înainte de Bursă — Diagrama Steampunk</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Cinzel+Decorative:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: #1a0f00;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(139,105,20,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(139,105,20,0.10) 0%, transparent 50%);
+    min-height: 100vh;
+    padding: 40px 20px 60px;
+    font-family: 'Cinzel', serif;
+  }
+
+  .page {
+    max-width: 780px;
+    margin: 0 auto;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E"),
+      linear-gradient(160deg, #f5e6c8 0%, #eddaaa 30%, #e8d090 60%, #f0ddb0 100%);
+    border: 3px solid #8B6914;
+    border-radius: 4px;
+    box-shadow:
+      0 0 0 1px #C9A84C,
+      0 0 40px rgba(0,0,0,0.8),
+      inset 0 0 80px rgba(139,105,20,0.08);
+    padding: 50px 60px 60px;
+    position: relative;
+  }
+
+  /* Corner ornaments */
+  .page::before, .page::after {
+    content: '✦';
+    position: absolute;
+    font-size: 24px;
+    color: #8B6914;
+    opacity: 0.6;
+  }
+  .page::before { top: 12px; left: 20px; }
+  .page::after { bottom: 12px; right: 20px; }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 10px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #8B6914;
+    position: relative;
+  }
+  .header-sub {
+    font-size: 11px;
+    letter-spacing: 6px;
+    color: #8B6914;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .header h1 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 32px;
+    font-weight: 900;
+    color: #2C1810;
+    text-shadow: 1px 1px 0 #C9A84C, 2px 2px 4px rgba(0,0,0,0.3);
+    line-height: 1.2;
+    letter-spacing: 2px;
+  }
+  .header-desc {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #5a3e1b;
+    letter-spacing: 3px;
+    font-style: italic;
+  }
+  .header-ornament {
+    margin: 12px 0 0;
+    color: #8B6914;
+    font-size: 18px;
+    letter-spacing: 8px;
+  }
+
+  /* Steps container */
+  .steps {
+    margin-top: 30px;
+    position: relative;
+  }
+
+  /* Vertical pipe */
+  .steps::before {
+    content: '';
+    position: absolute;
+    left: 32px;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(180deg, #8B6914, #C9A84C 30%, #8B6914 70%, #C9A84C);
+    border-radius: 2px;
+    box-shadow: 0 0 6px rgba(201,168,76,0.4);
+  }
+
+  /* Step card */
+  .step {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 0;
+    position: relative;
+  }
+
+  /* Number circle */
+  .step-num {
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #d4a843, #8B6914 60%, #5a3e10);
+    border: 2px solid #C9A84C;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4), inset 0 1px 2px rgba(255,220,100,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 900;
+    color: #f5e6c8;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Card body */
+  .step-card {
+    flex: 1;
+    background: linear-gradient(135deg, rgba(255,245,220,0.85) 0%, rgba(240,220,160,0.7) 100%);
+    border: 1.5px solid #8B6914;
+    border-radius: 2px;
+    padding: 16px 20px;
+    box-shadow: 2px 2px 8px rgba(0,0,0,0.2), inset 0 0 20px rgba(139,105,20,0.04);
+    position: relative;
+    margin: 8px 0;
+  }
+  .step-card::before {
+    content: '';
+    position: absolute;
+    left: -10px;
+    top: 22px;
+    width: 10px;
+    height: 2px;
+    background: #8B6914;
+  }
+
+  .step-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #2C1810;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .step-title svg {
+    flex-shrink: 0;
+    opacity: 0.8;
+  }
+
+  .step-text {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 13px;
+    color: #3d2810;
+    line-height: 1.7;
+  }
+  .step-text .nuanta {
+    font-style: italic;
+    color: #6b4c1e;
+    font-size: 12px;
+    margin-top: 6px;
+    padding-left: 10px;
+    border-left: 2px solid #C9A84C;
+  }
+  .step-text ul {
+    list-style: none;
+    padding-left: 4px;
+    margin-top: 6px;
+  }
+  .step-text ul li::before {
+    content: '⚙ ';
+    color: #8B6914;
+    font-size: 11px;
+  }
+
+  /* Gear connector between steps */
+  .gear-connector {
+    display: flex;
+    align-items: center;
+    padding: 4px 0 4px 20px;
+    position: relative;
+    z-index: 2;
+  }
+  .gear-connector svg {
+    animation: spin 8s linear infinite;
+    color: #8B6914;
+  }
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 35px;
+    padding-top: 15px;
+    border-top: 1px solid #8B6914;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-brand {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: #8B6914;
+    text-transform: uppercase;
+  }
+  .footer-ornament {
+    font-size: 16px;
+    color: #8B6914;
+    opacity: 0.5;
+    letter-spacing: 6px;
+  }
+
+  @media print {
+    body { background: white; padding: 0; }
+    .page { box-shadow: none; border: 1px solid #8B6914; max-width: 100%; }
+    .gear-connector svg { animation: none; }
+  }
+
+  @media (max-width: 600px) {
+    .page { padding: 30px 20px 40px; }
+    .header h1 { font-size: 22px; }
+    .steps::before { left: 28px; }
+    .step-num { width: 56px; height: 56px; font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="header-sub">Ghid pentru investitor</div>
+    <h1>Înainte de Bursă</h1>
+    <div class="header-desc">Cei 7 pași obligatorii</div>
+    <div class="header-ornament">⚙ ✦ ⚙</div>
+  </div>
+
+  <div class="steps">
+
+    <!-- Pas 1 -->
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-card">
+        <div class="step-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8B6914" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
+          Scapă de datoriile de consum
+        </div>
+        <div class="step-text">
+          Idealul este să elimini datoriile înainte de a investi.
+          <div class="nuanta">Nuanță: dacă îți plătești creditele la timp și poți pune în paralel o sumă pentru investiții, e acceptabil — dar rămâne o excepție, nu regula.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gear-connector">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="#C9A84C" stroke="#8B6914" stroke-width="0.5">
+        <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </div>
+
+    <!-- Pas 2 -->
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-card">
+        <div class="step-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8B6914" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          Fă-ți fondul de urgență + siguranță
+        </div>
+        <div class="step-text">
+          Aceasta este plasa ta de siguranță — înainte de orice altceva.
+          <ul>
+            <li><strong>Fond urgență:</strong> salariul pe 1 lună — pentru cheltuieli neprevăzute mici</li>
+            <li><strong>Fond siguranță:</strong> salariul pe 3–6 luni — pentru pierderea jobului sau incapacitate de muncă</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="gear-connector">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="#C9A84C" stroke="#8B6914" stroke-width="0.5" style="animation-direction: reverse;">
+        <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </div>
+
+    <!-- Pas 3 -->
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-card">
+        <div class="step-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8B6914" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Economisește constant 3–4 luni
+        </div>
+        <div class="step-text">
+          "Plătește-te pe tine primul" — economisește 5–10% din venit, lună de lună, înainte să cheltuiești altceva. Scopul: să-ți demonstrezi că poți crea o rutină. Fără rutină, bursă nu există.
+        </div>
+      </div>
+    </div>
+
+    <div class="gear-connector">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="#C9A84C" stroke="#8B6914" stroke-width="0.5">
+        <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </div>
+
+    <!-- Pas 4 -->
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-card">
+        <div class="step-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8B6914" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+          Stabilește un obiectiv scris
+        </div>
+        <div class="step-text">
+          Nu "să fac bani" — ci un obiectiv cu sumă, termen și scop clar.
+          <div class="nuanta">Exemplu: „Vreau 50.000 euro în 10 ani pentru fondul meu de pensie privat."</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gear-connector">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="#C9A84C" stroke="#8B6914" stroke-width="0.5" style="animation-direction: reverse;">
+        <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </div>
+
+    <!-- Pas 5 -->
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-card">
+        <div class="step-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8B6914" stroke-width="2"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>
+          Cunoaște-ți profilul de risc
+        </div>
+        <div class="step-text">
+          Ești <strong>prudent</strong>, <strong>ponderat</strong> sau <strong>agresiv</strong>? Răspunsul îți dictează ce instrumente să alegi și cât risc să îți asumi.
+          <div class="nuanta">Avem un test special pentru asta în aplicație — îl găsești la secțiunea Profil.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gear-connector">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="#C9A84C" stroke="#8B6914" stroke-width="0.5">
+        <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </div>
+
+    <!-- Pas 6 -->
+    <div class="step">
+      <div class="step-num">6</div>
+      <div class="step-card">
+        <div class="step-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8B6914" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          Scrie-ți planul personal de investiții
+        </div>
+        <div class="step-text">
+          Pe o pagină, simplu: obiectiv, orizont de timp, sumă lunară de investit, în ce vrei să investești, când cumperi, când vinzi.
+          <div class="nuanta">Folosește ce știi acum. Sigur vei reformula totul pe parcurs — și asta e perfect normal.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gear-connector">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="#C9A84C" stroke="#8B6914" stroke-width="0.5" style="animation-direction: reverse;">
+        <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </div>
+
+    <!-- Pas 7 -->
+    <div class="step">
+      <div class="step-num">7</div>
+      <div class="step-card">
+        <div class="step-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8B6914" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          Alege-ți brokerul potrivit
+        </div>
+        <div class="step-text">
+          Un broker este instituția autorizată prin care cumperi și vinzi pe bursă. Trei criterii esențiale:
+          <ul>
+            <li>să fie <strong>autorizat și reglementat</strong></li>
+            <li>să aibă <strong>comisioane mici</strong></li>
+            <li>să îți ofere acces la <strong>instrumentele care te interesează</strong></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /steps -->
+
+  <div class="footer">
+    <div class="footer-brand">eBunaasta.ro</div>
+    <div class="footer-ornament">⚙ ⚙ ⚙</div>
+    <div class="footer-brand">2025</div>
+  </div>
+
+</div>
+</body>
+</html>
