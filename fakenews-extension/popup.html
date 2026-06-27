@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<title>Detector Fake News</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    width: 360px;
+    background: #f0f2f5;
+    color: #1a1a2e;
+  }
+  header {
+    background: #1877f2;
+    color: white;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  header h1 { font-size: 15px; font-weight: 700; }
+  header span { font-size: 20px; }
+
+  .card {
+    background: white;
+    margin: 12px;
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  .grab-btn {
+    width: 100%;
+    padding: 11px;
+    background: #e8f0fe;
+    color: #1877f2;
+    border: 2px solid #1877f2;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 10px;
+    transition: all 0.2s;
+  }
+  .grab-btn:hover { background: #1877f2; color: white; }
+
+  label { font-size: 12px; font-weight: 600; color: #555; margin-bottom: 6px; display: block; }
+  textarea {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 100px;
+    outline: none;
+  }
+  textarea:focus { border-color: #1877f2; }
+
+  .analyze-btn {
+    width: 100%;
+    padding: 12px;
+    background: #1877f2;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background 0.2s;
+  }
+  .analyze-btn:hover { background: #1565e0; }
+
+  .loading {
+    display: none;
+    text-align: center;
+    padding: 20px;
+    color: #666;
+    font-size: 13px;
+  }
+  .spinner {
+    width: 32px; height: 32px;
+    border: 3px solid #e0e0e0;
+    border-top-color: #1877f2;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 10px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .result { display: none; }
+  .verdict-box {
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .verdict-box.fake { background: #fff0f0; border: 2px solid #ff4d4f; }
+  .verdict-box.real { background: #f0fff4; border: 2px solid #52c41a; }
+  .verdict-box.uncertain { background: #fffbe6; border: 2px solid #faad14; }
+  .verdict-emoji { font-size: 36px; }
+  .verdict-label { font-size: 17px; font-weight: 800; margin: 4px 0; }
+  .verdict-box.fake .verdict-label { color: #cf1322; }
+  .verdict-box.real .verdict-label { color: #389e0d; }
+  .verdict-box.uncertain .verdict-label { color: #d46b08; }
+  .scor { font-size: 12px; color: #888; }
+
+  .score-bar-wrap { background: #f0f0f0; border-radius: 6px; height: 8px; margin: 8px 0 2px; overflow: hidden; }
+  .score-bar { height: 100%; border-radius: 6px; transition: width 1s ease; width: 0%; }
+  .score-bar.fake { background: #ff4d4f; }
+  .score-bar.real { background: #52c41a; }
+  .score-bar.uncertain { background: #faad14; }
+
+  .signals { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .signal-item {
+    display: flex; gap: 8px; align-items: flex-start;
+    font-size: 12px; color: #333;
+    background: #fafafa; padding: 8px 10px; border-radius: 7px;
+  }
+
+  .sfat {
+    background: #f0f4ff;
+    border-left: 3px solid #1877f2;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #333;
+    line-height: 1.5;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 10px;
+  }
+
+  .action-row { display: flex; gap: 8px; }
+  .btn-sm {
+    flex: 1;
+    padding: 8px;
+    border-radius: 7px;
+    border: none;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-copy { background: #f0f0f0; color: #333; }
+  .btn-copy:hover { background: #e0e0e0; }
+  .btn-again { background: #1877f2; color: white; }
+  .btn-again:hover { background: #1565e0; }
+
+  .hint { font-size: 11px; color: #aaa; margin-top: 6px; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <span>🔍</span>
+  <h1>Detector Fake News Facebook</h1>
+</header>
+
+<div id="inputView">
+  <div class="card">
+    <button class="grab-btn" id="grabBtn">📋 Preia textul selectat din pagină</button>
+    <label>sau lipește textul postării manual:</label>
+    <textarea id="postText" placeholder="Copiază și lipește textul postării de pe Facebook..."></textarea>
+    <button class="analyze-btn" onclick="analyze()">Analizează</button>
+    <div class="hint">Selectează textul postării pe Facebook, apoi apasă „Preia textul"</div>
+  </div>
+</div>
+
+<div class="card loading" id="loading">
+  <div class="spinner"></div>
+  <div>Gemini AI analizează...</div>
+</div>
+
+<div class="result" id="resultView">
+  <div class="card">
+    <div class="verdict-box" id="verdictBox">
+      <div class="verdict-emoji" id="verdictEmoji"></div>
+      <div class="verdict-label" id="verdictLabel"></div>
+      <div class="score-bar-wrap"><div class="score-bar" id="scoreBar"></div></div>
+      <div class="scor" id="scor"></div>
+    </div>
+    <ul class="signals" id="signals"></ul>
+    <div class="sfat" id="sfat"></div>
+    <div class="action-row">
+      <button class="btn-sm btn-copy" onclick="copyResult()">📋 Copiază</button>
+      <button class="btn-sm btn-again" onclick="reset()">← Altă postare</button>
+    </div>
+  </div>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>

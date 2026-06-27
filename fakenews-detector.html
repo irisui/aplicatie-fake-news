@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Detector Fake News Facebook</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f0f2f5;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --text2: #666;
+    --border: #e0e0e0;
+    --blue: #1877f2;
+    --blue-hover: #1565e0;
+    --input-bg: #ffffff;
+    --hint: #999;
+    --section-bg: #fafafa;
+    --advice-bg: #f8f9ff;
+    --history-bg: #f5f5f5;
+  }
+  [data-dark] {
+    --bg: #18191a;
+    --card: #242526;
+    --text: #e4e6eb;
+    --text2: #b0b3b8;
+    --border: #3e4042;
+    --input-bg: #3a3b3c;
+    --hint: #777;
+    --section-bg: #2d2e2f;
+    --advice-bg: #1e2a3a;
+    --history-bg: #2d2e2f;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+    transition: background 0.3s, color 0.3s;
+  }
+  .container { max-width: 720px; margin: 0 auto; }
+
+  header {
+    text-align: center;
+    padding: 28px 0 20px;
+    position: relative;
+  }
+  header h1 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+  header p { color: var(--text2); font-size: 14px; }
+
+  .dark-toggle {
+    position: absolute;
+    top: 28px; right: 0;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 18px;
+    transition: all 0.2s;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    margin-bottom: 16px;
+  }
+  .tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+  .tab {
+    flex: 1; padding: 10px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    cursor: pointer;
+    font-size: 14px; font-weight: 600;
+    color: var(--text2);
+    transition: all 0.2s; text-align: center;
+  }
+  .tab.active { border-color: var(--blue); color: var(--blue); background: #e8f0fe; }
+  [data-dark] .tab.active { background: #1e3a5f; }
+
+  .input-section { display: none; }
+  .input-section.active { display: block; }
+
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+
+  textarea, input[type="text"] {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px; font-family: inherit;
+    resize: vertical;
+    transition: border-color 0.2s;
+    outline: none;
+    background: var(--input-bg);
+    color: var(--text);
+  }
+  textarea:focus, input[type="text"]:focus { border-color: var(--blue); }
+  textarea { min-height: 130px; }
+
+  .hint { font-size: 12px; color: var(--hint); margin-top: 6px; }
+
+  /* Upload imagine */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 28px;
+    text-align: center;
+    cursor: pointer;
+    margin-bottom: 12px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .upload-zone:hover, .upload-zone.drag { border-color: var(--blue); background: var(--advice-bg); }
+  .upload-zone .icon { font-size: 32px; margin-bottom: 8px; }
+  .upload-zone p { font-size: 14px; color: var(--text2); }
+  .upload-zone input { display: none; }
+  #imagePreview { display: none; width: 100%; max-height: 200px; object-fit: contain; border-radius: 8px; margin-bottom: 10px; }
+
+  .btn {
+    width: 100%; padding: 14px;
+    background: var(--blue); color: white;
+    border: none; border-radius: 10px;
+    font-size: 16px; font-weight: 700;
+    cursor: pointer; margin-top: 16px;
+    transition: background 0.2s;
+  }
+  .btn:hover { background: var(--blue-hover); }
+  .btn:disabled { background: #aaa; cursor: not-allowed; }
+
+  .loading { display: none; text-align: center; padding: 32px; color: var(--text2); font-size: 15px; }
+  .loading .spinner {
+    width: 40px; height: 40px;
+    border: 4px solid var(--border);
+    border-top-color: var(--blue);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Rezultat */
+  .result { display: none; }
+  .verdict-box {
+    border-radius: 14px; padding: 20px 24px;
+    margin-bottom: 16px; text-align: center;
+  }
+  .verdict-box.fake { background: #fff0f0; border: 2px solid #ff4d4f; }
+  .verdict-box.real { background: #f0fff4; border: 2px solid #52c41a; }
+  .verdict-box.uncertain { background: #fffbe6; border: 2px solid #faad14; }
+  [data-dark] .verdict-box.fake { background: #3d1515; }
+  [data-dark] .verdict-box.real { background: #1a3320; }
+  [data-dark] .verdict-box.uncertain { background: #332b00; }
+
+  .verdict-emoji { font-size: 48px; margin-bottom: 8px; }
+  .verdict-label { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+  .verdict-box.fake .verdict-label { color: #cf1322; }
+  .verdict-box.real .verdict-label { color: #389e0d; }
+  .verdict-box.uncertain .verdict-label { color: #d46b08; }
+  .confidence { font-size: 13px; color: var(--text2); margin-top: 6px; }
+
+  /* Scoruri detaliate */
+  .scores-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .score-item { background: var(--section-bg); border-radius: 10px; padding: 12px; }
+  .score-item-label { font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 6px; }
+  .score-item-bar-wrap { background: var(--border); border-radius: 6px; height: 8px; overflow: hidden; }
+  .score-item-bar { height: 100%; border-radius: 6px; transition: width 1s ease; width: 0%; }
+  .score-item-val { font-size: 13px; font-weight: 700; margin-top: 4px; }
+
+  .score-bar-wrap { background: var(--border); border-radius: 8px; height: 10px; margin: 12px 0 4px; overflow: hidden; }
+  .score-bar { height: 100%; border-radius: 8px; transition: width 1s ease; width: 0%; }
+  .score-bar.fake { background: #ff4d4f; }
+  .score-bar.real { background: #52c41a; }
+  .score-bar.uncertain { background: #faad14; }
+
+  .section-title {
+    font-size: 13px; font-weight: 700; color: var(--text2);
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;
+  }
+  .signals { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .signal-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 14px; color: var(--text);
+    padding: 10px 12px;
+    background: var(--section-bg); border-radius: 8px;
+  }
+  .signal-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  .advice-box {
+    background: var(--advice-bg);
+    border-left: 4px solid var(--blue);
+    border-radius: 0 10px 10px 0;
+    padding: 14px 16px;
+    font-size: 14px; color: var(--text); line-height: 1.6;
+  }
+
+  /* Butoane acțiuni rezultat */
+  .action-btns { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .action-btn {
+    flex: 1; min-width: 140px;
+    padding: 11px 14px;
+    border-radius: 10px; border: none;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-copy { background: #f0f0f0; color: #333; }
+  .btn-copy:hover { background: #e0e0e0; }
+  [data-dark] .btn-copy { background: #3a3b3c; color: #e4e6eb; }
+  .btn-share { background: #1877f2; color: white; }
+  .btn-share:hover { background: #1565e0; }
+  .btn-reset {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px; color: var(--text2);
+    cursor: pointer; margin-top: 8px;
+    transition: all 0.2s;
+  }
+  .btn-reset:hover { border-color: var(--blue); color: var(--blue); }
+
+  /* Istoric */
+  .history-section { margin-top: 4px; }
+  .history-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .history-clear {
+    font-size: 12px; color: var(--hint);
+    background: none; border: none; cursor: pointer;
+    text-decoration: underline;
+  }
+  .history-list { display: flex; flex-direction: column; gap: 8px; }
+  .history-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px;
+    background: var(--history-bg); border-radius: 10px;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .history-item:hover { background: var(--border); }
+  .history-badge {
+    font-size: 18px; flex-shrink: 0;
+  }
+  .history-text { flex: 1; font-size: 13px; color: var(--text); overflow: hidden; }
+  .history-snippet { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .history-meta { font-size: 11px; color: var(--hint); margin-top: 2px; }
+
+  .api-info {
+    background: #fff8e1; border: 1px solid #ffe082;
+    border-radius: 10px; padding: 10px 16px;
+    font-size: 12px; color: #795548;
+    text-align: center; margin-bottom: 16px;
+  }
+  [data-dark] .api-info { background: #2d2500; border-color: #5a4500; color: #c9a227; }
+
+  .copied-toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #333; color: white;
+    padding: 10px 20px; border-radius: 20px;
+    font-size: 14px; opacity: 0;
+    transition: opacity 0.3s; pointer-events: none;
+    z-index: 999;
+  }
+  .copied-toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🔍 Detector Fake News</h1>
+    <p>Analizează postările de pe Facebook în câteva secunde</p>
+    <button class="dark-toggle" onclick="toggleDark()" title="Mod întunecat">🌙</button>
+  </header>
+
+  <div class="api-info">Powered by Google Gemini AI — gratuit, fără instalare</div>
+
+  <!-- Input -->
+  <div class="card" id="inputCard">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('text')">📝 Text</button>
+      <button class="tab" onclick="switchTab('url')">🔗 URL</button>
+      <button class="tab" onclick="switchTab('image')">🖼️ Imagine</button>
+    </div>
+
+    <div class="input-section active" id="textSection">
+      <label>Copiază și lipește textul postării</label>
+      <textarea id="postText" placeholder="Lipește aici textul postării de pe Facebook..."></textarea>
+      <div class="hint">Copiază tot textul postării, inclusiv titlul și descrierea.</div>
+    </div>
+
+    <div class="input-section" id="urlSection">
+      <label>URL-ul postării</label>
+      <input type="text" id="postUrl" placeholder="https://www.facebook.com/...">
+      <div class="hint" style="margin-bottom:14px;">⚠️ Facebook blochează extragerea automată. Copiați manual textul din postare mai jos.</div>
+      <label>Textul postării</label>
+      <textarea id="postTextUrl" placeholder="Copiați textul postării din link-ul de mai sus..."></textarea>
+    </div>
+
+    <div class="input-section" id="imageSection">
+      <label>Încarcă o captură de ecran a postării</label>
+      <img id="imagePreview" alt="Preview">
+      <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+        <div class="icon">📸</div>
+        <p>Click pentru a selecta o imagine<br><small>sau trage și plasează aici</small></p>
+        <input type="file" id="fileInput" accept="image/*" onchange="handleFile(event)">
+      </div>
+      <div class="hint">Funcționează cu capturi de ecran din Facebook, WhatsApp, știri online.</div>
+    </div>
+
+    <button class="btn" onclick="analyze()">Analizează postarea</button>
+  </div>
+
+  <!-- Loading -->
+  <div class="card loading" id="loading">
+    <div class="spinner"></div>
+    <div>Gemini AI analizează postarea...</div>
+  </div>
+
+  <!-- Rezultat -->
+  <div class="result" id="result">
+    <div class="card">
+      <div class="verdict-box" id="verdictBox">
+        <div class="verdict-emoji" id="verdictEmoji"></div>
+        <div class="verdict-label" id="verdictLabel"></div>
+        <div class="score-bar-wrap">
+          <div class="score-bar" id="scoreBar"></div>
+        </div>
+        <div class="confidence" id="confidence"></div>
+      </div>
+
+      <div class="section-title">Scor detaliat pe categorii</div>
+      <div class="scores-grid" id="scoresGrid"></div>
+
+      <div class="section-title">Semnale detectate</div>
+      <ul class="signals" id="signals"></ul>
+
+      <div class="action-btns">
+        <button class="action-btn btn-copy" onclick="copyResult()">📋 Copiază rezultatul</button>
+        <button class="action-btn btn-share" onclick="shareOnFacebook()">📤 Distribuie pe Facebook</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Ce să faci</div>
+      <div class="advice-box" id="advice"></div>
+    </div>
+
+    <button class="btn-reset" onclick="reset()">← Analizează altă postare</button>
+  </div>
+
+  <!-- Istoric -->
+  <div class="card history-section" id="historyCard" style="display:none">
+    <div class="history-header">
+      <div class="section-title" style="margin:0">Analize recente</div>
+      <button class="history-clear" onclick="clearHistory()">Șterge tot</button>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</div>
+
+<div class="copied-toast" id="toast">✅ Copiat!</div>
+
+<script>
+const GEMINI_API_KEY = 'AIzaSyA6og5A4H-QUWnamao2PnIptYNxNirjuO4';
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+
+let activeTab = 'text';
+let currentImageBase64 = null;
+let currentResult = null;
+let currentText = '';
+
+// Dark mode
+function toggleDark() {
+  const isDark = document.body.hasAttribute('data-dark');
+  if (isDark) {
+    document.body.removeAttribute('data-dark');
+    document.querySelector('.dark-toggle').textContent = '🌙';
+    localStorage.setItem('darkMode', '0');
+  } else {
+    document.body.setAttribute('data-dark', '1');
+    document.querySelector('.dark-toggle').textContent = '☀️';
+    localStorage.setItem('darkMode', '1');
+  }
+}
+if (localStorage.getItem('darkMode') === '1') {
+  document.body.setAttribute('data-dark', '1');
+  document.querySelector('.dark-toggle').textContent = '☀️';
+}
+
+// Tabs
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', ['text','url','image'][i] === tab);
+  });
+  ['textSection','urlSection','imageSection'].forEach((id, i) => {
+    document.getElementById(id).classList.toggle('active', ['text','url','image'][i] === tab);
+  });
+}
+
+// Upload imagine
+function handleFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    currentImageBase64 = e.target.result.split(',')[1];
+    document.getElementById('imagePreview').src = e.target.result;
+    document.getElementById('imagePreview').style.display = 'block';
+    document.getElementById('uploadZone').querySelector('p').textContent = file.name;
+  };
+  reader.readAsDataURL(file);
+}
+
+// Drag & drop
+const zone = document.getElementById('uploadZone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+zone.addEventListener('drop', e => {
+  e.preventDefault(); zone.classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) {
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    document.getElementById('fileInput').files = dt.files;
+    handleFile({ target: { files: [file] } });
+  }
+});
+
+function getPostText() {
+  if (activeTab === 'text') return document.getElementById('postText').value.trim();
+  if (activeTab === 'url') {
+    const url = document.getElementById('postUrl').value.trim();
+    const text = document.getElementById('postTextUrl').value.trim();
+    if (!text) return null;
+    return url ? `URL: ${url}\n\nText postare:\n${text}` : text;
+  }
+  return null;
+}
+
+async function analyze() {
+  const text = activeTab === 'image' ? '[ANALIZA IMAGINE]' : getPostText();
+  if (activeTab === 'image' && !currentImageBase64) {
+    alert('Selectează o imagine mai întâi.'); return;
+  }
+  if (activeTab !== 'image' && (!text || text.length < 20)) {
+    alert('Lipește textul postării mai întâi (minim 20 caractere).'); return;
+  }
+
+  currentText = activeTab === 'image' ? '(captură de ecran)' : text;
+  document.getElementById('inputCard').style.display = 'none';
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('result').style.display = 'none';
+
+  const prompt = `Ești un expert în detectarea dezinformării și știrilor false pe rețelele sociale din România.
+
+Analizează ${activeTab === 'image' ? 'această imagine/captură de ecran' : 'această postare de pe Facebook'} și determină dacă este fake news, știre reală sau incertă.
+
+${activeTab !== 'image' ? `POSTARE:\n"""\n${text}\n"""` : ''}
+
+Răspunde DOAR cu un JSON valid, fără explicații în afara JSON-ului:
+{
+  "verdict": "FAKE" sau "REAL" sau "INCERT",
+  "scor_credibilitate": număr 0-100,
+  "scoruri_detaliate": {
+    "limbaj_emotional": număr 0-100,
+    "surse_citate": număr 0-100,
+    "logica_interna": număr 0-100,
+    "context_verificabil": număr 0-100
+  },
+  "semnale": [
+    {"tip": "negativ/pozitiv/neutru", "text": "descriere"}
+  ],
+  "sfat": "2-3 propoziții ce să facă utilizatorul"
+}
+
+scoruri_detaliate: limbaj_emotional=100 înseamnă calm/neutru (bine), surse_citate=100 înseamnă surse multiple citate (bine). Minim 3, maxim 6 semnale.`;
+
+  try {
+    const body = {
+      contents: [{
+        parts: activeTab === 'image'
+          ? [{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: currentImageBase64 } }]
+          : [{ text: prompt }]
+      }],
+      generationConfig: { temperature: 0.2, maxOutputTokens: 1024 }
+    };
+
+    const response = await fetch(GEMINI_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error?.message || 'Eroare API');
+    }
+
+    const data = await response.json();
+    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('Răspuns brut: ' + rawText.substring(0, 300));
+    let result;
+    try { result = JSON.parse(jsonMatch[0]); }
+    catch(e) { throw new Error('JSON invalid: ' + jsonMatch[0].substring(0, 200)); }
+
+    currentResult = result;
+    showResult(result);
+    saveToHistory(result, currentText);
+  } catch (err) {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('inputCard').style.display = 'block';
+    alert('Eroare: ' + err.message);
+  }
+}
+
+function showResult(data) {
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('result').style.display = 'block';
+
+  const verdict = data.verdict || 'INCERT';
+  const scor = data.scor_credibilitate ?? 50;
+
+  const config = {
+    FAKE:   { cls: 'fake',      emoji: '🚨', label: 'Probabil FAKE NEWS', barClass: 'fake',      barWidth: 100 - scor },
+    REAL:   { cls: 'real',      emoji: '✅', label: 'Probabil REAL',       barClass: 'real',      barWidth: scor },
+    INCERT: { cls: 'uncertain', emoji: '⚠️', label: 'INCERT — verifică',  barClass: 'uncertain', barWidth: 50 }
+  };
+  const c = config[verdict] || config['INCERT'];
+
+  document.getElementById('verdictBox').className = 'verdict-box ' + c.cls;
+  document.getElementById('verdictEmoji').textContent = c.emoji;
+  document.getElementById('verdictLabel').textContent = c.label;
+  document.getElementById('confidence').textContent = `Scor credibilitate: ${scor}/100`;
+
+  const bar = document.getElementById('scoreBar');
+  bar.className = 'score-bar ' + c.barClass;
+  setTimeout(() => { bar.style.width = c.barWidth + '%'; }, 100);
+
+  // Scoruri detaliate
+  const sd = data.scoruri_detaliate || {};
+  const categories = [
+    { key: 'limbaj_emotional', label: 'Limbaj neutru', icon: '🗣️' },
+    { key: 'surse_citate',     label: 'Surse citate',  icon: '📎' },
+    { key: 'logica_interna',   label: 'Logică internă', icon: '🧠' },
+    { key: 'context_verificabil', label: 'Verificabil', icon: '🔎' }
+  ];
+  const grid = document.getElementById('scoresGrid');
+  grid.innerHTML = '';
+  categories.forEach(cat => {
+    const val = sd[cat.key] ?? 50;
+    const color = val >= 70 ? '#52c41a' : val >= 40 ? '#faad14' : '#ff4d4f';
+    grid.innerHTML += `
+      <div class="score-item">
+        <div class="score-item-label">${cat.icon} ${cat.label}</div>
+        <div class="score-item-bar-wrap">
+          <div class="score-item-bar" style="background:${color}" data-val="${val}"></div>
+        </div>
+        <div class="score-item-val" style="color:${color}">${val}/100</div>
+      </div>`;
+  });
+  setTimeout(() => {
+    document.querySelectorAll('.score-item-bar').forEach(b => {
+      b.style.width = b.dataset.val + '%';
+    });
+  }, 150);
+
+  const signalIcons = { negativ: '🔴', pozitiv: '🟢', neutru: '🟡' };
+  const signalsList = document.getElementById('signals');
+  signalsList.innerHTML = '';
+  (data.semnale || []).forEach(s => {
+    const li = document.createElement('li');
+    li.className = 'signal-item';
+    li.innerHTML = `<span class="signal-icon">${signalIcons[s.tip] || '⚪'}</span><span>${s.text}</span>`;
+    signalsList.appendChild(li);
+  });
+
+  document.getElementById('advice').textContent = data.sfat || 'Verifică informațiile din surse oficiale înainte de a distribui.';
+}
+
+// Copiază rezultat
+function copyResult() {
+  if (!currentResult) return;
+  const v = currentResult;
+  const text = `🔍 DETECTOR FAKE NEWS\n\nVerdict: ${v.verdict === 'FAKE' ? '🚨 FAKE NEWS' : v.verdict === 'REAL' ? '✅ REAL' : '⚠️ INCERT'}\nScor credibilitate: ${v.scor_credibilitate}/100\n\nSemnale detectate:\n${(v.semnale||[]).map(s => `• ${s.text}`).join('\n')}\n\nCe să faci: ${v.sfat}\n\n— Verificat cu Detector Fake News`;
+  navigator.clipboard.writeText(text).then(() => showToast('✅ Copiat!'));
+}
+
+// Distribuie pe Facebook
+function shareOnFacebook() {
+  if (!currentResult) return;
+  const v = currentResult;
+  const msg = encodeURIComponent(`Am verificat o postare cu Detectorul Fake News:\n\nVerdict: ${v.verdict === 'FAKE' ? '🚨 FAKE NEWS' : v.verdict === 'REAL' ? '✅ REAL' : '⚠️ INCERT'}\nScor credibilitate: ${v.scor_credibilitate}/100\n\n${v.sfat}`);
+  window.open(`https://www.facebook.com/sharer/sharer.php?u=https://detector-fakenews.ro&quote=${msg}`, '_blank');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Istoric
+function saveToHistory(result, text) {
+  const history = JSON.parse(localStorage.getItem('fnHistory') || '[]');
+  history.unshift({
+    verdict: result.verdict,
+    scor: result.scor_credibilitate,
+    text: text.substring(0, 120),
+    date: new Date().toLocaleString('ro-RO', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' })
+  });
+  localStorage.setItem('fnHistory', JSON.stringify(history.slice(0, 10)));
+  renderHistory();
+}
+
+function renderHistory() {
+  const history = JSON.parse(localStorage.getItem('fnHistory') || '[]');
+  const card = document.getElementById('historyCard');
+  const list = document.getElementById('historyList');
+  if (!history.length) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+  const icons = { FAKE: '🚨', REAL: '✅', INCERT: '⚠️' };
+  list.innerHTML = history.map((item, i) => `
+    <div class="history-item" onclick="showHistoryItem(${i})">
+      <div class="history-badge">${icons[item.verdict] || '⚪'}</div>
+      <div class="history-text">
+        <div class="history-snippet">${item.text}</div>
+        <div class="history-meta">${item.verdict} · ${item.scor}/100 · ${item.date}</div>
+      </div>
+    </div>`).join('');
+}
+
+function showHistoryItem(i) {
+  const history = JSON.parse(localStorage.getItem('fnHistory') || '[]');
+  const item = history[i];
+  if (!item) return;
+  alert(`Verdict: ${item.verdict}\nScor: ${item.scor}/100\nText: ${item.text}\nData: ${item.date}`);
+}
+
+function clearHistory() {
+  localStorage.removeItem('fnHistory');
+  renderHistory();
+}
+
+function reset() {
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('inputCard').style.display = 'block';
+  document.getElementById('postText').value = '';
+  document.getElementById('postUrl').value = '';
+  document.getElementById('postTextUrl').value = '';
+  document.getElementById('imagePreview').style.display = 'none';
+  document.getElementById('uploadZone').querySelector('p').innerHTML = 'Click pentru a selecta o imagine<br><small>sau trage și plasează aici</small>';
+  currentImageBase64 = null;
+  currentResult = null;
+}
+
+// Inițializare
+renderHistory();
+</script>
+</body>
+</html>
