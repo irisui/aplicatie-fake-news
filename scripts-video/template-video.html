@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Template Video — eBunaasta</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #161b22;
+    --border: #21262d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --verde: #3fb950;
+    --amber: #d29922;
+    --rosu: #f85149;
+    --albastru: #58a6ff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    background: #000;
+    height: 100%;
+  }
+
+  /* Canvas 1080x1920 (9:16) scalat automat la fereastra browserului, dar la export/screen-record
+     se folosește la rezoluție nativă cu zoom 100% pe fereastra dimensionată la 1080x1920. */
+  .stage {
+    width: 1080px;
+    height: 1920px;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+    margin: 0 auto;
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+
+  /* Bară de progres sus */
+  .progress-track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 8px;
+    background: var(--border);
+    z-index: 10;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--verde);
+    width: 0%;
+    transition: width 0.3s linear;
+  }
+
+  /* Zona de text centrală */
+  .slide-wrap {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 90px;
+  }
+
+  .slide {
+    position: absolute;
+    max-width: 900px;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .slide.active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .slide-text {
+    font-size: 58px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .slide-accent {
+    display: block;
+    width: 64px;
+    height: 6px;
+    border-radius: 99px;
+    margin: 0 auto 36px;
+  }
+  .accent-verde { background: var(--verde); }
+  .accent-amber { background: var(--amber); }
+  .accent-rosu { background: var(--rosu); }
+  .accent-albastru { background: var(--albastru); }
+
+  /* Marcă în colț jos */
+  .brand {
+    position: absolute;
+    bottom: 50px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 26px;
+    letter-spacing: 4px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* Panou de control — vizibil doar în browser, NU intră în video */
+  .controls {
+    position: fixed;
+    bottom: 16px;
+    left: 16px;
+    background: rgba(0,0,0,0.85);
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-family: system-ui, sans-serif;
+    font-size: 13px;
+    z-index: 999;
+    line-height: 1.6;
+  }
+  .controls button {
+    background: #3fb950;
+    border: none;
+    color: #0f1117;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-right: 8px;
+  }
+  @media print { .controls { display: none; } }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="slide-wrap" id="slideWrap"></div>
+  <div class="brand">eBunaasta.ro</div>
+</div>
+
+<div class="controls">
+  Spațiu = Play/Pause &nbsp;·&nbsp; R = Restart<br>
+  <button onclick="togglePlay()">Play/Pause</button>
+  <button onclick="restart()">Restart</button>
+</div>
+
+<script>
+/*
+  CUM SE FOLOSEȘTE:
+  1. Populează array-ul SLIDES mai jos cu textul dintr-unul din fișierele
+     01-fond-urgenta.txt ... 05-prima-investitie.txt, tăiat pe propoziții
+     scurte (1-2 propoziții per slide, ca să încapă pe ecran și să se
+     citească ușor pe telefon).
+  2. Ajustează durationMs per slide dacă vrei ritm diferit (implicit 3500ms).
+  3. Deschide fișierul în Chrome, redimensionează fereastra la exact
+     1080x1920 (sau folosește DevTools > Device toolbar cu dimensiune custom),
+     apasă Play, și înregistrează ecranul (Win+G bara de joc Windows, sau OBS
+     cu Window Capture pe fereastra Chrome).
+  4. Suprapune vocea/audio separat în CapCut peste înregistrarea video.
+*/
+
+const SLIDES = [
+  { text: "Ai zece mii de lei puși pe o acțiune și-ți sare o țeavă în baie.", accent: "rosu", durationMs: 3200 },
+  { text: "Ce faci? Vinzi în pierdere, în ziua cea mai proastă posibilă.", accent: "rosu", durationMs: 3200 },
+  { text: "Ai nevoie de un fond de urgență: salariul pe o lună.", accent: "amber", durationMs: 3200 },
+  { text: "Și un fond de siguranță: cheltuielile pe trei până la șase luni.", accent: "amber", durationMs: 3400 },
+  { text: "Banii ăștia nu stau la bursă. Stau la vedere, accesibili oricând.", accent: "albastru", durationMs: 3400 },
+  { text: "Abia după ce plasa asta există, poți investi restul.", accent: "verde", durationMs: 3000 },
+];
+
+let idx = 0;
+let playing = true;
+let timer = null;
+
+const wrap = document.getElementById("slideWrap");
+const fill = document.getElementById("progressFill");
+
+function render() {
+  wrap.innerHTML = "";
+  SLIDES.forEach((s, i) => {
+    const el = document.createElement("div");
+    el.className = "slide" + (i === idx ? " active" : "");
+    el.innerHTML =
+      '<span class="slide-accent accent-' + s.accent + '"></span>' +
+      '<div class="slide-text">' + s.text + '</div>';
+    wrap.appendChild(el);
+  });
+  fill.style.width = ((idx + 1) / SLIDES.length * 100) + "%";
+}
+
+function next() {
+  idx = (idx + 1) % SLIDES.length;
+  render();
+  scheduleNext();
+}
+
+function scheduleNext() {
+  clearTimeout(timer);
+  if (!playing) return;
+  timer = setTimeout(next, SLIDES[idx].durationMs || 3500);
+}
+
+function togglePlay() {
+  playing = !playing;
+  if (playing) scheduleNext();
+  else clearTimeout(timer);
+}
+
+function restart() {
+  idx = 0;
+  playing = true;
+  render();
+  scheduleNext();
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  if (e.key === "r" || e.key === "R") restart();
+});
+
+render();
+scheduleNext();
+</script>
+
+</body>
+</html>
