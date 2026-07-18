@@ -1,4 +1,3 @@
-const GEMINI_API_KEY = 'AIzaSyA6og5A4H-QUWnamao2PnIptYNxNirjuO4';
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
 
 let currentResult = null;
@@ -77,7 +76,7 @@ Minim 3, maxim 5 semnale.`;
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.2, maxOutputTokens: 800 }
+        generationConfig: { temperature: 0.2, maxOutputTokens: 2048 }
       })
     });
 
@@ -88,7 +87,8 @@ Minim 3, maxim 5 semnale.`;
 
     const data = await response.json();
     const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    const cleanText = rawText.replace(/```json|```/g, '');
+    const jsonMatch = cleanText.match(/\{[\s\S]*\}/);
     if (!jsonMatch) throw new Error('Răspuns invalid');
     const result = JSON.parse(jsonMatch[0]);
     currentResult = result;

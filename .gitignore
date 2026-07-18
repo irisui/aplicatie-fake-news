@@ -1,4 +1,6 @@
 .env
+config.js
+fakenews-extension/config.js
 *.mp4
 *.mp3
 *.jpg

@@ -368,8 +368,8 @@
 
 <div class="copied-toast" id="toast">✅ Copiat!</div>
 
+<script src="config.js"></script>
 <script>
-const GEMINI_API_KEY = 'AIzaSyA6og5A4H-QUWnamao2PnIptYNxNirjuO4';
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
 
 let activeTab = 'text';
@@ -491,7 +491,7 @@ scoruri_detaliate: limbaj_emotional=100 înseamnă calm/neutru (bine), surse_cit
           ? [{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: currentImageBase64 } }]
           : [{ text: prompt }]
       }],
-      generationConfig: { temperature: 0.2, maxOutputTokens: 1024 }
+      generationConfig: { temperature: 0.2, maxOutputTokens: 2048 }
     };
 
     const response = await fetch(GEMINI_URL, {
@@ -507,7 +507,8 @@ scoruri_detaliate: limbaj_emotional=100 înseamnă calm/neutru (bine), surse_cit
 
     const data = await response.json();
     const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    const cleanText = rawText.replace(/```json|```/g, '');
+    const jsonMatch = cleanText.match(/\{[\s\S]*\}/);
     if (!jsonMatch) throw new Error('Răspuns brut: ' + rawText.substring(0, 300));
     let result;
     try { result = JSON.parse(jsonMatch[0]); }
