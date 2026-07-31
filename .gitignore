@@ -8,3 +8,4 @@ fakenews-extension/config.js
 .claude/
 .playwright-mcp/
 __pycache__/
+node_modules/
