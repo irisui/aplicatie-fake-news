@@ -1,0 +1,9 @@
+[submodule "ebunasta-landing"]
+	path = ebunasta-landing
+	url = https://github.com/irisui/ebunasta-landing.git
+[submodule "sinteze-din-video"]
+	path = sinteze-din-video
+	url = https://github.com/irisui/sinteze-din-video.git
+[submodule "vitaminepentruanimale"]
+	path = vitaminepentruanimale
+	url = https://github.com/irisui/vitaminepentruanimale.git

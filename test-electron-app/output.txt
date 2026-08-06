@@ -1,0 +1,5 @@
+process.type: undefined
+versions.electron: 28.3.3
+require electron failed: Cannot find module 'electron'
+Require stack:
+- C:\Users\Nick Popescu\Desktop\test-electron-app\main.js

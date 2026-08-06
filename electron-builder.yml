@@ -1,0 +1,14 @@
+appId: com.fictiune-master-nic.app
+productName: Fictiune Master Nic
+directories:
+  buildResources: resources
+  output: dist
+win:
+  target: nsis
+  icon: resources/icon.png
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+asar: true
+asarUnpack:
+  - "**/*.node"
